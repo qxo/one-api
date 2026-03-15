@@ -202,6 +202,15 @@
       "quota_notice": "注意，令牌的额度仅用于限制令牌本身的最大额度使用量，实际的使用受到账户的剩余额度限制。",
       "quota": "额度",
       "quota_placeholder": "请输入额度",
+      "model_limits": "模型配额限制",
+      "model_limits_placeholder": "请输入模型配额限制，JSON 格式，例如：{\"gpt-3.5-turbo\": 100000, \"gpt-4\": 50000}",
+      "model_limits_help": "为不同模型设置单独的配额限制，单位为额度值。留空则不限制。",
+      "reset_interval": "配额重置周期",
+      "reset_interval_placeholder": "请选择配额重置周期",
+      "reset_interval_none": "不重置",
+      "reset_interval_daily": "每日重置",
+      "reset_interval_weekly": "每周重置",
+      "reset_interval_monthly": "每月重置",
       "buttons": {
         "never_expire": "永不过期",
         "expire_1_month": "一个月后过期",
@@ -632,6 +641,13 @@
         },
         "buttons": {
           "save": "保存倍率设置"
+        }
+      },
+      "model_mapping": {
+        "title": "模型映射设置",
+        "placeholder": "为一个 JSON 文本，支持两种模式：\n1. 一对一映射：将请求的模型名称映射到实际使用的模型名称，例如：{\"gpt-3.5-turbo\":\"gpt-3.5-turbo-0125\"}\n2. 一对多映射：将一个模型别名映射到多个实际模型，系统会智能选择可用的模型，例如：{\"gpt-4\":[\"gpt-4-turbo-preview\",\"gpt-4-0125-preview\"]}",
+        "buttons": {
+          "save": "保存模型映射设置"
         }
       },
       "log": {

@@ -32,9 +32,11 @@ const EditToken = () => {
     unlimited_quota: false,
     models: [],
     subnet: '',
+    model_limits: '',
+    reset_interval: 0,
   };
   const [inputs, setInputs] = useState(originInputs);
-  const { name, remain_quota, expired_time, unlimited_quota } = inputs;
+  const { name, remain_quota, expired_time, unlimited_quota, model_limits, reset_interval } = inputs;
   const navigate = useNavigate();
   const handleInputChange = (e, { name, value }) => {
     setInputs((inputs) => ({ ...inputs, [name]: value }));
@@ -278,6 +280,36 @@ const EditToken = () => {
                 ? t('token.edit.buttons.cancel_unlimited')
                 : t('token.edit.buttons.unlimited_quota')}
             </Button>
+            <Form.Field>
+              <Form.TextArea
+                label={t('token.edit.model_limits')}
+                name='model_limits'
+                placeholder={t('token.edit.model_limits_placeholder')}
+                onChange={handleInputChange}
+                value={model_limits}
+                autoComplete='new-password'
+                rows={3}
+              />
+              <small>{t('token.edit.model_limits_help')}</small>
+            </Form.Field>
+            <Form.Field>
+              <Form.Dropdown
+                label={t('token.edit.reset_interval')}
+                name='reset_interval'
+                placeholder={t('token.edit.reset_interval_placeholder')}
+                fluid
+                selection
+                onChange={handleInputChange}
+                value={reset_interval}
+                autoComplete='new-password'
+                options={[
+                  { key: 0, text: t('token.edit.reset_interval_none'), value: 0 },
+                  { key: 1, text: t('token.edit.reset_interval_daily'), value: 1 },
+                  { key: 2, text: t('token.edit.reset_interval_weekly'), value: 2 },
+                  { key: 3, text: t('token.edit.reset_interval_monthly'), value: 3 },
+                ]}
+              />
+            </Form.Field>
             <Button floated='right' positive onClick={submit}>
               {t('token.edit.buttons.submit')}
             </Button>
