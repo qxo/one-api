@@ -212,6 +212,36 @@ func (t *Token) CheckModelQuota(model string) error {
 	return nil
 }
 
+func (t *Token) CheckModelQuotaWithMapping(requestModel string, actualModel string) error {
+	modelLimits := t.GetModelLimits()
+	if modelLimits == nil {
+		return nil
+	}
+	
+	modelsToCheck := []string{}
+	if requestModel != "" {
+		modelsToCheck = append(modelsToCheck, requestModel)
+	}
+	if actualModel != "" && actualModel != requestModel {
+		modelsToCheck = append(modelsToCheck, actualModel)
+	}
+	
+	for _, model := range modelsToCheck {
+		limit, ok := modelLimits[model]
+		if !ok {
+			continue
+		}
+		usedQuota, err := t.GetModelUsedQuota(model)
+		if err != nil {
+			continue
+		}
+		if usedQuota >= limit {
+			return fmt.Errorf("模型 %s 的配额已用尽", model)
+		}
+	}
+	return nil
+}
+
 func (t *Token) ConsumeModelQuota(model string, quota int64) error {
 	modelLimits := t.GetModelLimits()
 	if modelLimits == nil {
@@ -238,6 +268,47 @@ func (t *Token) ConsumeModelQuota(model string, quota int64) error {
 		}
 		// 增加已用配额
 		_ = common.RedisIncrease(key, quota)
+	}
+	return nil
+}
+
+func (t *Token) ConsumeModelQuotaWithMapping(requestModel string, actualModel string, quota int64) error {
+	modelLimits := t.GetModelLimits()
+	if modelLimits == nil {
+		return nil
+	}
+	
+	modelsToConsume := []string{}
+	if requestModel != "" {
+		modelsToConsume = append(modelsToConsume, requestModel)
+	}
+	if actualModel != "" && actualModel != requestModel {
+		modelsToConsume = append(modelsToConsume, actualModel)
+	}
+	
+	for _, model := range modelsToConsume {
+		limit, ok := modelLimits[model]
+		if !ok {
+			continue
+		}
+		key := fmt.Sprintf("token:%d:model:%s:used", t.Id, model)
+		if common.RedisEnabled {
+			usedQuota, err := common.RedisGet(key)
+			if err != nil {
+				// 键不存在，设置为0
+				_ = common.RedisSet(key, "0", 24*time.Hour*31) // 保存31天
+				usedQuota = "0"
+			}
+			usedQuotaInt, err := strconv.ParseInt(usedQuota, 10, 64)
+			if err != nil {
+				usedQuotaInt = 0
+			}
+			if usedQuotaInt+quota > limit {
+				return fmt.Errorf("模型 %s 的配额不足", model)
+			}
+			// 增加已用配额
+			_ = common.RedisIncrease(key, quota)
+		}
 	}
 	return nil
 }
@@ -337,6 +408,10 @@ func decreaseTokenQuota(id int, quota int64) (err error) {
 }
 
 func PreConsumeTokenQuota(tokenId int, quota int64, model string) (err error) {
+	return PreConsumeTokenQuotaWithMapping(tokenId, quota, model, "")
+}
+
+func PreConsumeTokenQuotaWithMapping(tokenId int, quota int64, requestModel string, actualModel string) (err error) {
 	if quota < 0 {
 		return errors.New("quota 不能为负数！")
 	}
@@ -344,10 +419,8 @@ func PreConsumeTokenQuota(tokenId int, quota int64, model string) (err error) {
 	if err != nil {
 		return err
 	}
-	// 检查并重置模型配额
 	_ = token.CheckAndResetQuota()
-	// 检查模型配额
-	err = token.CheckModelQuota(model)
+	err = token.CheckModelQuotaWithMapping(requestModel, actualModel)
 	if err != nil {
 		return err
 	}
@@ -409,17 +482,19 @@ func PreConsumeTokenQuota(tokenId int, quota int64, model string) (err error) {
 }
 
 func PostConsumeTokenQuota(tokenId int, quota int64, model string) (err error) {
+	return PostConsumeTokenQuotaWithMapping(tokenId, quota, model, "")
+}
+
+func PostConsumeTokenQuotaWithMapping(tokenId int, quota int64, requestModel string, actualModel string) (err error) {
 	token, err := GetTokenById(tokenId)
 	if err != nil {
 		return err
 	}
 	if quota > 0 {
 		err = DecreaseUserQuota(token.UserId, quota)
-		// 消耗模型配额
-		_ = token.ConsumeModelQuota(model, quota)
+		_ = token.ConsumeModelQuotaWithMapping(requestModel, actualModel, quota)
 	} else {
 		err = IncreaseUserQuota(token.UserId, -quota)
-		// 模型配额暂时不支持增加
 	}
 	if !token.UnlimitedQuota {
 		if quota > 0 {

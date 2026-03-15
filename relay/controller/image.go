@@ -195,12 +195,12 @@ func RelayImageHelper(c *gin.Context, relayMode int) *relaymodel.ErrorWithStatus
 
 	defer func(ctx context.Context) {
 		if resp != nil &&
-			resp.StatusCode != http.StatusCreated && // replicate returns 201
+			resp.StatusCode != http.StatusCreated &&
 			resp.StatusCode != http.StatusOK {
 			return
 		}
 
-		err := model.PostConsumeTokenQuota(meta.TokenId, quota, meta.OriginModelName)
+		err := model.PostConsumeTokenQuotaWithMapping(meta.TokenId, quota, meta.OriginModelName, meta.ActualModelName)
 		if err != nil {
 			logger.SysError("error consuming token remain quota: " + err.Error())
 		}
