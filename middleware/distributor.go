@@ -44,6 +44,7 @@ func Distribute() func(c *gin.Context) {
 			}
 		} else {
 			requestModel = c.GetString(ctxkey.RequestModel)
+			tokenId := c.GetInt(ctxkey.TokenId)
 			var err error
 			channel, err = model.CacheGetRandomSatisfiedChannel(userGroup, requestModel, false)
 			if err != nil {
@@ -53,6 +54,14 @@ func Distribute() func(c *gin.Context) {
 						for _, actualModel := range actualModels {
 							channel, err = model.CacheGetRandomSatisfiedChannel(userGroup, actualModel, false)
 							if err == nil {
+								token, tokenErr := model.GetTokenById(tokenId)
+								if tokenErr == nil {
+									checkErr := token.CheckModelQuotaWithMapping(requestModel, actualModel)
+									if checkErr != nil {
+										logger.Debugf(ctx, "model %s or %s quota check failed: %s", requestModel, actualModel, checkErr.Error())
+										continue
+									}
+								}
 								requestModel = actualModel
 								break
 							}
