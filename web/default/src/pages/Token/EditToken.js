@@ -304,9 +304,12 @@ const EditToken = () => {
                 autoComplete='new-password'
                 options={[
                   { key: 0, text: t('token.edit.reset_interval_none'), value: 0 },
-                  { key: 1, text: t('token.edit.reset_interval_daily'), value: 1 },
-                  { key: 2, text: t('token.edit.reset_interval_weekly'), value: 2 },
-                  { key: 3, text: t('token.edit.reset_interval_monthly'), value: 3 },
+                  { key: 1, text: t('token.edit.reset_interval_10min'), value: 1 },
+                  { key: 2, text: t('token.edit.reset_interval_30min'), value: 2 },
+                  { key: 3, text: t('token.edit.reset_interval_hourly'), value: 3 },
+                  { key: 4, text: t('token.edit.reset_interval_daily'), value: 4 },
+                  { key: 5, text: t('token.edit.reset_interval_weekly'), value: 5 },
+                  { key: 6, text: t('token.edit.reset_interval_monthly'), value: 6 },
                 ]}
               />
             </Form.Field>

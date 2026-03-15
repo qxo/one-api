@@ -38,7 +38,7 @@ type Token struct {
 	Models         *string `json:"models" gorm:"type:text"`            // allowed models
 	Subnet         *string `json:"subnet" gorm:"default:''"`           // allowed subnet
 	ModelLimits    *string `json:"model_limits" gorm:"type:text"`      // model level quota limits
-	ResetInterval  int     `json:"reset_interval" gorm:"default:0"`   // 0: no reset, 1: daily, 2: weekly, 3: monthly
+	ResetInterval  int     `json:"reset_interval" gorm:"default:0"`   // 0: no reset, 1: 10min, 2: 30min, 3: hourly, 4: daily, 5: weekly, 6: monthly
 	LastResetTime  int64   `json:"last_reset_time" gorm:"bigint;default:0"` // last reset time
 }
 
@@ -334,15 +334,27 @@ func (t *Token) CheckAndResetQuota() error {
 	}
 	now := helper.GetTimestamp()
 	switch t.ResetInterval {
-	case 1: // daily
+	case 1: // 10 minutes
+		if now-t.LastResetTime >= 10*60 {
+			return t.ResetModelQuota()
+		}
+	case 2: // 30 minutes
+		if now-t.LastResetTime >= 30*60 {
+			return t.ResetModelQuota()
+		}
+	case 3: // hourly
+		if now-t.LastResetTime >= 60*60 {
+			return t.ResetModelQuota()
+		}
+	case 4: // daily
 		if now-t.LastResetTime >= 24*60*60 {
 			return t.ResetModelQuota()
 		}
-	case 2: // weekly
+	case 5: // weekly
 		if now-t.LastResetTime >= 7*24*60*60 {
 			return t.ResetModelQuota()
 		}
-	case 3: // monthly
+	case 6: // monthly
 		if now-t.LastResetTime >= 30*24*60*60 {
 			return t.ResetModelQuota()
 		}
