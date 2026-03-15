@@ -52,14 +52,6 @@ func InitRedisClient() (err error) {
 	return err
 }
 
-func ParseRedisOption() *redis.Options {
-	opt, err := redis.ParseURL(os.Getenv("REDIS_CONN_STRING"))
-	if err != nil {
-		logger.FatalLog("failed to parse Redis connection string: " + err.Error())
-	}
-	return opt
-}
-
 func RedisSet(key string, value string, expiration time.Duration) error {
 	ctx := context.Background()
 	return RDB.Set(ctx, key, value, expiration).Err()
@@ -70,12 +62,17 @@ func RedisGet(key string) (string, error) {
 	return RDB.Get(ctx, key).Result()
 }
 
-func RedisDel(key string) error {
-	ctx := context.Background()
-	return RDB.Del(ctx, key).Err()
-}
-
 func RedisDecrease(key string, value int64) error {
 	ctx := context.Background()
 	return RDB.DecrBy(ctx, key, value).Err()
+}
+
+func RedisIncrease(key string, value int64) error {
+	ctx := context.Background()
+	return RDB.IncrBy(ctx, key, value).Err()
+}
+
+func RedisDelete(key string) error {
+	ctx := context.Background()
+	return RDB.Del(ctx, key).Err()
 }
