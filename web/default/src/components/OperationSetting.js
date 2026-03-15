@@ -32,6 +32,7 @@ const OperationSetting = () => {
     DisplayTokenStatEnabled: '',
     ApproximateTokenEnabled: '',
     RetryTimes: 0,
+    ModelMapping: '',
   });
   const [originInputs, setOriginInputs] = useState({});
   let [loading, setLoading] = useState(false);
@@ -48,7 +49,8 @@ const OperationSetting = () => {
         if (
           item.key === 'ModelRatio' ||
           item.key === 'GroupRatio' ||
-          item.key === 'CompletionRatio'
+          item.key === 'CompletionRatio' ||
+          item.key === 'ModelMapping'
         ) {
           item.value = JSON.stringify(JSON.parse(item.value), null, 2);
         }
@@ -96,6 +98,15 @@ const OperationSetting = () => {
 
   const submitConfig = async (group) => {
     switch (group) {
+      case 'model_mapping':
+        if (originInputs['ModelMapping'] !== inputs.ModelMapping) {
+          if (!verifyJSON(inputs.ModelMapping)) {
+            showError('模型映射不是合法的 JSON 字符串');
+            return;
+          }
+          await updateOption('ModelMapping', inputs.ModelMapping);
+        }
+        break;
       case 'monitor':
         if (
           originInputs['ChannelDisableThreshold'] !==
@@ -281,6 +292,26 @@ const OperationSetting = () => {
             }}
           >
             {t('setting.operation.ratio.buttons.save')}
+          </Form.Button>
+          <Divider />
+          <Header as='h3'>{t('setting.operation.model_mapping.title')}</Header>
+          <Form.Group widths='equal'>
+            <Form.TextArea
+              label={t('setting.operation.model_mapping.title')}
+              name='ModelMapping'
+              onChange={handleInputChange}
+              style={{ minHeight: 200, fontFamily: 'JetBrains Mono, Consolas' }}
+              autoComplete='new-password'
+              value={inputs.ModelMapping}
+              placeholder={t('setting.operation.model_mapping.placeholder')}
+            />
+          </Form.Group>
+          <Form.Button
+            onClick={() => {
+              submitConfig('model_mapping').then();
+            }}
+          >
+            {t('setting.operation.model_mapping.buttons.save')}
           </Form.Button>
           <Divider />
           <Header as='h3'>{t('setting.operation.log.title')}</Header>

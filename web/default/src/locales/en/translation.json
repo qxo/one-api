@@ -202,6 +202,15 @@
       "quota_notice": "Note: Token quota only limits the maximum usage of the token itself, actual usage is subject to account remaining quota.",
       "quota": "Quota",
       "quota_placeholder": "Please enter quota",
+      "model_limits": "Model Quota Limits",
+      "model_limits_placeholder": "Please enter model quota limits, JSON format, e.g.: {\"gpt-3.5-turbo\": 100000, \"gpt-4\": 50000}",
+      "model_limits_help": "Set separate quota limits for different models, in quota units. Leave empty for no limit.",
+      "reset_interval": "Quota Reset Interval",
+      "reset_interval_placeholder": "Please select quota reset interval",
+      "reset_interval_none": "No Reset",
+      "reset_interval_daily": "Daily Reset",
+      "reset_interval_weekly": "Weekly Reset",
+      "reset_interval_monthly": "Monthly Reset",
       "buttons": {
         "never_expire": "Never Expire",
         "expire_1_month": "Expire in 1 Month",
@@ -626,7 +635,7 @@
         },
         "completion": {
           "title": "Completion Ratio",
-          "placeholder": "A JSON text where keys are model names and values are ratios. These ratios are the proportion of completion to prompt ratio, which can override One API's internal ratios"
+          "placeholder": "A JSON text where keys are model names and values are ratios. These ratios are proportion of completion to prompt ratio, which can override One API's internal ratios"
         },
         "group": {
           "title": "Group Ratio",
@@ -634,6 +643,13 @@
         },
         "buttons": {
           "save": "Save Ratio Settings"
+        }
+      },
+      "model_mapping": {
+        "title": "Model Mapping Settings",
+        "placeholder": "A JSON text supporting two modes:\n1. One-to-one mapping: Map requested model names to actual model names, e.g.: {\"gpt-3.5-turbo\":\"gpt-3.5-turbo-0125\"}\n2. One-to-many mapping: Map a model alias to multiple actual models, system will intelligently select available models, e.g.: {\"gpt-4\":[\"gpt-4-turbo-preview\",\"gpt-4-0125-preview\"]}",
+        "buttons": {
+          "save": "Save Model Mapping Settings"
         }
       },
       "log": {
