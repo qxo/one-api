@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"encoding/json"
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"github.com/songquanpeng/one-api/common/config"
@@ -117,6 +118,18 @@ func validateToken(c *gin.Context, token model.Token) error {
 			return fmt.Errorf("无效的网段：%s", err.Error())
 		}
 	}
+	if token.ModelLimits != nil && *token.ModelLimits != "" {
+		var modelLimits map[string]int64
+		err := json.Unmarshal([]byte(*token.ModelLimits), &modelLimits)
+		if err != nil {
+			return fmt.Errorf("无效的模型配额限制格式：%s", err.Error())
+		}
+		for model, limit := range modelLimits {
+			if limit < 0 {
+				return fmt.Errorf("模型 %s 的配额限制不能为负数", model)
+			}
+		}
+	}
 	return nil
 }
 
@@ -150,6 +163,8 @@ func AddToken(c *gin.Context) {
 		UnlimitedQuota: token.UnlimitedQuota,
 		Models:         token.Models,
 		Subnet:         token.Subnet,
+		ModelLimits:    token.ModelLimits,
+		ResetInterval:  token.ResetInterval,
 	}
 	err = cleanToken.Insert()
 	if err != nil {
@@ -239,6 +254,8 @@ func UpdateToken(c *gin.Context) {
 		cleanToken.UnlimitedQuota = token.UnlimitedQuota
 		cleanToken.Models = token.Models
 		cleanToken.Subnet = token.Subnet
+		cleanToken.ModelLimits = token.ModelLimits
+		cleanToken.ResetInterval = token.ResetInterval
 	}
 	err = cleanToken.Update()
 	if err != nil {

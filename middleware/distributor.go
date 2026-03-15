@@ -7,6 +7,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/songquanpeng/one-api/common/config"
 	"github.com/songquanpeng/one-api/common/ctxkey"
 	"github.com/songquanpeng/one-api/common/logger"
 	"github.com/songquanpeng/one-api/model"
@@ -46,13 +47,27 @@ func Distribute() func(c *gin.Context) {
 			var err error
 			channel, err = model.CacheGetRandomSatisfiedChannel(userGroup, requestModel, false)
 			if err != nil {
-				message := fmt.Sprintf("当前分组 %s 下对于模型 %s 无可用渠道", userGroup, requestModel)
-				if channel != nil {
-					logger.SysError(fmt.Sprintf("渠道不存在：%d", channel.Id))
-					message = "数据库一致性已被破坏，请联系管理员"
+				modelAliasMapping := config.GetModelAliasMapping()
+				if modelAliasMapping != nil {
+					if actualModels, ok := modelAliasMapping[requestModel]; ok {
+						for _, actualModel := range actualModels {
+							channel, err = model.CacheGetRandomSatisfiedChannel(userGroup, actualModel, false)
+							if err == nil {
+								requestModel = actualModel
+								break
+							}
+						}
+					}
 				}
-				abortWithMessage(c, http.StatusServiceUnavailable, message)
-				return
+				if err != nil {
+					message := fmt.Sprintf("当前分组 %s 下对于模型 %s 无可用渠道", userGroup, requestModel)
+					if channel != nil {
+						logger.SysError(fmt.Sprintf("渠道不存在：%d", channel.Id))
+						message = "数据库一致性已被破坏，请联系管理员"
+					}
+					abortWithMessage(c, http.StatusServiceUnavailable, message)
+					return
+				}
 			}
 		}
 		logger.Debugf(ctx, "user id %d, user group: %s, request model: %s, using channel #%d", userId, userGroup, requestModel, channel.Id)
